@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Is the 0% car loan really free? | Pocket Heist</title><style>:root{--bg:#0B0D12;--panel:#151923;--ink:#F0F3F8;--muted:#8A93A6;--green:#2BE38A;--red:#FF4D5E}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:48px 24px}
+header{display:flex;align-items:center;gap:16px;margin-bottom:32px}header img{width:56px;height:56px;border-radius:50%}
+header a{color:var(--ink);text-decoration:none;font-weight:800;font-size:22px;letter-spacing:.5px}
+h1{font-size:40px;line-height:1.15;margin:0 0 12px}h2{margin-top:36px;font-size:22px}
+.tag{color:var(--green);font-weight:700}p,li{color:#d6dbe5}a{color:var(--green)}
+.card{background:var(--panel);border-radius:14px;padding:20px 24px;margin:20px 0}
+nav{margin-top:48px;padding-top:20px;border-top:1px solid #222838;font-size:15px;color:var(--muted)}nav a{margin-right:18px;color:var(--muted)}
+.hero{width:100%;border-radius:14px;margin:8px 0 24px}
+
+label{display:block;margin:14px 0 4px;color:#d6dbe5}input{width:100%;padding:12px;border-radius:9px;border:1px solid #2b3347;background:#0B0D12;color:#F0F3F8;font-size:17px}
+.row{display:grid;grid-template-columns:2fr 1fr 1fr 40px;gap:8px;margin-bottom:8px}button{padding:10px 14px;border-radius:9px;border:0;background:#222838;color:#F0F3F8;cursor:pointer;font-size:15px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 4px;border-bottom:1px solid #222838;text-align:right}td:first-child,th:first-child{text-align:left}
+.big{font-size:30px;font-weight:800;line-height:1.25}.g{color:var(--green)}.r{color:var(--red)}.small{color:#8A93A6;font-size:15px}</style></head><body><div class="wrap">
+<header><a href="./">POCKET HEIST</a></header><h1>Is the 0% car loan really free?</h1><p>Compare 0% financing with taking the cash rebate and borrowing elsewhere.</p>
+<div class="card"><label for="p">Car price ($)</label><input id="p" type="number" value="35000" min="0">
+<label for="rb">Cash rebate you give up for 0% ($)</label><input id="rb" type="number" value="5000" min="0">
+<label for="a">Interest rate (APR %) on the other loan</label><input id="a" type="number" value="4.9" min="0" step="0.1">
+<label for="n">Loan length (months)</label><input id="n" type="number" value="60" min="1" step="1"></div>
+<div class="card" id="out" aria-live="polite"></div>
+<p><a href="https://youtu.be/3fml5Exr3Sg">Watch the video with the full math</a></p>
+<p class="small">Assumes equal loan length, no down payment, fees or taxes, and that you qualify for both offers. Everything is calculated in your browser; nothing you type is sent or stored. Educational content, not financial advice.</p>
+</div><script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return Number.isFinite(v)?v:NaN};
+const usd=(v,d=0)=>(v<0?'-$':'$')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+function pay(P,apr,n){const r=apr/1200;return r===0?P/n:P*r/(1-Math.pow(1+r,-n))}
+function calc(p,rb,a,n){const zero=p/n,other=pay(p-rb,a,n);const f=pay(1,a,n);return{zero,other,zt:p,ot:other*n,diff:p-other*n,even:p-(p/n)/f}}
+function draw(){const p=num('p'),rb=num('rb'),a=num('a'),n=num('n');
+if(!(p>0&&rb>=0&&rb<=p&&a>=0&&n>=1)){$('out').textContent='Check the numbers: the rebate cannot be bigger than the price.';return}
+const c=calc(p,rb,a,n);const head=Math.abs(c.diff)<1?'It is a tie.':c.diff>0?`<span class="r">The 0% loan costs you ${usd(c.diff)} more.</span>`:`<span class="g">The 0% loan saves you ${usd(-c.diff)}.</span>`;
+$('out').innerHTML=`<p class="big">${head}</p><table><tr><th></th><th>0% loan</th><th>Rebate + loan</th></tr><tr><td>Monthly</td><td>${usd(c.zero,2)}</td><td>${usd(c.other,2)}</td></tr><tr><td>Total paid</td><td>${usd(c.zt)}</td><td>${usd(c.ot)}</td></tr></table><p>Break-even rebate: about <strong>${usd(c.even)}</strong> (${(c.even/p*100).toFixed(1)}% of the price). A bigger rebate favors taking the cash.</p>`}
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',draw));draw();
+</script></body></html>

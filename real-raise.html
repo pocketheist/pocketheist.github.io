@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What is your raise really worth? | Pocket Heist</title><style>:root{--bg:#0B0D12;--panel:#151923;--ink:#F0F3F8;--muted:#8A93A6;--green:#2BE38A;--red:#FF4D5E}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:48px 24px}
+header{display:flex;align-items:center;gap:16px;margin-bottom:32px}header img{width:56px;height:56px;border-radius:50%}
+header a{color:var(--ink);text-decoration:none;font-weight:800;font-size:22px;letter-spacing:.5px}
+h1{font-size:40px;line-height:1.15;margin:0 0 12px}h2{margin-top:36px;font-size:22px}
+.tag{color:var(--green);font-weight:700}p,li{color:#d6dbe5}a{color:var(--green)}
+.card{background:var(--panel);border-radius:14px;padding:20px 24px;margin:20px 0}
+nav{margin-top:48px;padding-top:20px;border-top:1px solid #222838;font-size:15px;color:var(--muted)}nav a{margin-right:18px;color:var(--muted)}
+.hero{width:100%;border-radius:14px;margin:8px 0 24px}
+
+label{display:block;margin:14px 0 4px;color:#d6dbe5}input{width:100%;padding:12px;border-radius:9px;border:1px solid #2b3347;background:#0B0D12;color:#F0F3F8;font-size:17px}
+.row{display:grid;grid-template-columns:2fr 1fr 1fr 40px;gap:8px;margin-bottom:8px}button{padding:10px 14px;border-radius:9px;border:0;background:#222838;color:#F0F3F8;cursor:pointer;font-size:15px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 4px;border-bottom:1px solid #222838;text-align:right}td:first-child,th:first-child{text-align:left}
+.big{font-size:30px;font-weight:800;line-height:1.25}.g{color:var(--green)}.r{color:var(--red)}.small{color:#8A93A6;font-size:15px}</style></head><body><div class="wrap">
+<header><a href="./">POCKET HEIST</a></header><h1>What is your raise really worth?</h1><p>Take out tax and inflation to see how much more you can actually buy.</p>
+<div class="card"><label for="s">Current salary ($ per year)</label><input id="s" type="number" value="100000" min="0">
+<label for="r">Raise (%)</label><input id="r" type="number" value="4" step="0.1">
+<label for="i">Inflation over the same year (%)</label><input id="i" type="number" value="3" step="0.1">
+<label for="e">Share of your whole salary lost to tax today (%)</label><input id="e" type="number" value="21.5" min="0" max="99" step="0.1">
+<label for="m">Tax on each extra dollar (%)</label><input id="m" type="number" value="29.65" min="0" max="99" step="0.05"></div>
+<div class="card" id="out" aria-live="polite"></div>
+<p><a href="https://youtu.be/kSVjVtTgFBA">Watch the video with the full math</a></p>
+<p class="small">In today's dollars. Default tax rates are the video's illustration (US single filer, 2024 rules, no state tax); use your own. Everything is calculated in your browser; nothing you type is sent or stored. Educational content, not financial advice.</p>
+</div><script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return Number.isFinite(v)?v:NaN};
+const usd=(v,d=0)=>(v<0?'-$':'$')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+function calc(s,r,i,e,m){const d=s*r/100,f=1+i/100,net=s*(1-e/100),kept=d*(1-m/100);return{d,kept,gross:(s+d)/f-s,pct:((1+r/100)/f-1)*100,real:(net+kept)/f-net,need:s>0&&m<100?(net*(f-1))/(1-m/100)/s*100:0}}
+function draw(){const s=num('s'),r=num('r'),i=num('i'),e=num('e'),m=num('m');
+if(!(s>0&&Number.isFinite(r)&&i>-100&&e>=0&&e<100&&m>=0&&m<100)){$('out').textContent='Check the numbers.';return}
+const c=calc(s,r,i,e,m);$('out').innerHTML=`<p class="big ${c.real<0?'r':'g'}">${c.real<0?'You can buy '+usd(-c.real)+' less a year':'You can buy '+usd(c.real)+' more a year'}</p><table><tr><td>Raise on paper</td><td>${usd(c.d)}</td></tr><tr><td>Left after tax on the raise</td><td>${usd(c.kept)}</td></tr><tr><td>Real raise before tax</td><td>${usd(c.gross)} (${c.pct.toFixed(2)}%)</td></tr><tr><td>Raise needed just to stand still</td><td>${c.need.toFixed(2)}%</td></tr></table>`}
+document.querySelectorAll('input').forEach(x=>x.addEventListener('input',draw));draw();
+</script></body></html>
